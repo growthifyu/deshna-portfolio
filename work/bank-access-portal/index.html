@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+
+<title>Bank Access Portal | Deshna Sherke</title>
+<meta name="description" content="Case study: designing one access-management portal for five user roles at a leading US bank.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6FA; --surface:#FFFFFF; --ink:#1B1A2E; --muted:#5A5A72; --line:#DEDFEA;
+  --indigo:#4338CA; --indigo-soft:#E8E7FB; --amber:#E39B00; --amber-soft:#FFF3D6; --green:#1D8A55; --green-soft:#DDF3E7; --grey-chip:#6B6B80;
+  --shot-bg:#FFFFFF;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#15141F; --surface:#1E1D2B; --ink:#ECECF4; --muted:#A5A5BC; --line:#33324A;
+    --indigo:#9C95FF; --indigo-soft:#2A2750; --amber:#FFC24D; --amber-soft:#3A2F12; --green:#5CD394; --green-soft:#153426; --grey-chip:#9A9AB0;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#15141F; --surface:#1E1D2B; --ink:#ECECF4; --muted:#A5A5BC; --line:#33324A;
+  --indigo:#9C95FF; --indigo-soft:#2A2750; --amber:#FFC24D; --amber-soft:#3A2F12; --green:#5CD394; --green-soft:#153426; --grey-chip:#9A9AB0;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 24px);scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.65;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--indigo);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--indigo);outline-offset:3px;border-radius:4px}
+h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0;font-weight:700;letter-spacing:-0.01em}
+p{margin:0 0 1em}
+
+/* top bar */
+.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;max-width:1240px;margin:0 auto;padding:1.25rem 1.5rem}
+.top .name{font-family:var(--display);font-weight:700;font-size:1.1rem;color:var(--ink);text-decoration:none}
+.top nav{display:flex;gap:1.25rem;font-size:.95rem}
+.top nav a{color:var(--muted);text-decoration:none}
+.top nav a:hover{color:var(--ink)}
+
+/* hero */
+.hero{max-width:1240px;margin:0 auto;padding:3rem 1.5rem 2rem}
+.hero .kicker{display:inline-flex;align-items:center;gap:.5rem;font-size:.9rem;font-weight:500;color:var(--green);background:var(--green-soft);padding:.3rem .75rem;border-radius:999px;margin-bottom:1.5rem}
+.hero .kicker::before{content:"";width:.5rem;height:.5rem;border-radius:50%;background:currentColor}
+.hero h1{font-size:clamp(2.4rem,6vw,4.6rem);font-weight:800;max-width:18ch;letter-spacing:-0.025em}
+.hero .lede{font-size:clamp(1.1rem,1.6vw,1.3rem);color:var(--muted);max-width:62ch;margin:1.5rem 0 2.25rem}
+.meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 2.5rem}
+.meta div{background:var(--surface);padding:1rem 1.1rem}
+.meta dt{font-size:.85rem;color:var(--muted);margin-bottom:.2rem}
+.meta dd{margin:0;font-weight:500;line-height:1.4}
+.hero-shot{background:var(--indigo);border-radius:18px;padding:clamp(1rem,4vw,3.5rem) clamp(1rem,4vw,3.5rem) 0;overflow:hidden}
+.hero-shot img{border-radius:10px 10px 0 0;box-shadow:0 -2px 40px rgba(20,16,80,.35)}
+
+.own{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin:0 0 2.5rem;max-width:72rem}
+.own h2{font-size:1.1rem;margin-bottom:.4rem}
+.own p{margin:0;color:var(--muted);font-size:1rem}
+.own > div{border-left:3px solid var(--indigo);padding-left:1rem}
+.own > div + div{border-left-color:var(--line)}
+.cycle{list-style:none;padding:0;margin:1.5rem 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;counter-reset:c}
+.cycle li{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem;font-size:.95rem;line-height:1.5;counter-increment:c}
+.cycle li::before{content:counter(c);display:inline-grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--indigo-soft);color:var(--indigo);font-weight:600;font-size:.85rem;margin-bottom:.5rem}
+.cycle b{display:block;margin-bottom:.2rem}
+.trade{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-top:1.5rem}
+.trade article{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1.25rem 1.4rem}
+.trade h4{font-family:var(--display);font-size:1.15rem;margin:0 0 .75rem;line-height:1.25}
+.trade dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.45rem .8rem;font-size:.95rem;line-height:1.5}
+.trade dt{font-weight:600}
+.trade dd{margin:0;color:var(--muted)}
+/* layout with stage rail */
+.wrap{max-width:1240px;margin:0 auto;padding:0 1.5rem;display:grid;grid-template-columns:200px minmax(0,1fr);gap:3.5rem}
+.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 2rem);align-self:start;padding-top:4.5rem}
+.rail p{font-size:.85rem;color:var(--muted);margin:0 0 .9rem}
+.rail ol{list-style:none;margin:0;padding:0;position:relative}
+.rail ol::before{content:"";position:absolute;left:11px;top:14px;bottom:14px;width:2px;background:var(--line)}
+.rail li{position:relative;margin:0 0 1.1rem}
+.rail a{display:grid;grid-template-columns:24px 1fr;gap:.7rem;align-items:start;text-decoration:none;color:var(--muted)}
+.rail .dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:var(--paper);display:grid;place-items:center;font-size:.75rem;font-weight:600;position:relative;z-index:1}
+.rail .lbl{font-weight:500;color:var(--ink);line-height:1.3;padding-top:.1rem}
+.rail .st{display:block;font-size:.78rem;font-weight:500;margin-top:.2rem;color:var(--grey-chip)}
+.rail li.done .dot{background:var(--green);border-color:var(--green);color:var(--surface)}
+.rail li.done .st{color:var(--green)}
+.rail li.now .dot{background:var(--amber-soft);border-color:var(--amber);color:var(--ink)}
+.rail li.now .st{color:var(--amber)}
+.main{min-width:0}
+
+/* sections */
+.stage{padding:4.5rem 0 1rem;border-top:1px solid var(--line)}
+.stage:first-child{border-top:0}
+.stage-head{margin-bottom:2.5rem}
+.stage-head .num{font-family:var(--display);font-weight:700;color:var(--indigo);font-size:1rem;display:block;margin-bottom:.6rem}
+.stage-head h2{font-size:clamp(1.9rem,3.6vw,2.8rem);max-width:22ch}
+.stage-head .take{font-size:1.2rem;color:var(--muted);max-width:60ch;margin-top:1rem}
+.block{margin:0 0 3.5rem}
+.block h3{font-size:1.4rem;margin-bottom:.75rem}
+.block > p,.prose{max-width:66ch}
+
+figure{margin:1.5rem 0 0}
+.shot{display:block;width:100%;padding:0;border:1px solid var(--line);background:var(--shot-bg);border-radius:12px;overflow:hidden;cursor:zoom-in}
+.shot.dark{background:#2E2E3A}
+figcaption{font-size:.9rem;color:var(--muted);margin-top:.6rem;max-width:66ch}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;align-items:start}
+.pair figure{margin-top:1.5rem}
+
+.personas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.75rem;margin:1.5rem 0 0;padding:0;list-style:none}
+.personas li{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem;font-size:.92rem;line-height:1.5}
+.personas b{display:block;font-family:var(--display);font-size:1.05rem;margin-bottom:.35rem}
+
+.pains{list-style:none;padding:0;margin:1.5rem 0 0;display:grid;grid-template-columns:1fr 1fr;gap:.6rem 1.5rem;max-width:62rem}
+.pains li{display:grid;grid-template-columns:auto 1fr;gap:.75rem;align-items:baseline;padding:.7rem 0;border-bottom:1px solid var(--line)}
+.chip{display:inline-block;font-size:.75rem;font-weight:600;padding:.15rem .55rem;border-radius:999px;white-space:nowrap;line-height:1.5}
+.chip.open{background:var(--line);color:var(--ink)}
+.chip.pend{background:var(--amber-soft);color:var(--amber)}
+.chip.ok{background:var(--green-soft);color:var(--green)}
+
+/* decisions */
+.decision{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:2rem;align-items:start;padding:2rem 0;border-top:1px dashed var(--line)}
+.decision:first-of-type{border-top:0;padding-top:.5rem}
+.decision .q{font-size:.95rem;color:var(--muted);margin-bottom:.8rem;display:flex;gap:.5rem;align-items:baseline;flex-wrap:wrap}
+.decision h3{font-size:1.35rem;margin-bottom:.75rem}
+.decision figure{margin:0}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin:0 0 3rem}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1.25rem}
+.stat strong{display:block;font-family:var(--display);font-size:2.6rem;font-weight:800;color:var(--indigo);line-height:1}
+.stat span{display:block;margin-top:.6rem;font-size:.95rem;color:var(--muted);line-height:1.4}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem}
+.gallery figure{margin:0}
+
+.next{background:var(--indigo-soft);border-radius:14px;padding:1.75rem 2rem;max-width:66rem}
+.next h3{font-size:1.3rem;margin-bottom:.6rem}
+.next ul{margin:.4rem 0 0;padding-left:1.2rem}
+.next li{margin:.35rem 0}
+
+.next-cs{max-width:1240px;margin:4rem auto 0;padding:0 1.5rem}
+.next-cs a + a{margin-top:.75rem}
+.next-cs a{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.4rem 1.6rem}
+.next-cs a:hover{border-color:var(--indigo)}
+.next-cs small{display:block;color:var(--muted);font-size:.9rem;margin-bottom:.2rem}
+.next-cs strong{font-family:var(--display);font-size:1.35rem}
+.next-cs .go{color:var(--indigo);font-weight:600}
+footer{max-width:1240px;margin:3rem auto 0;padding:3rem 1.5rem 4rem;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:2rem}
+footer h2{font-size:clamp(1.6rem,3vw,2.2rem);max-width:20ch}
+footer .links{display:flex;flex-direction:column;gap:.4rem;font-weight:500}
+
+/* lightbox */
+dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:94vh}
+dialog::backdrop{background:rgba(12,10,30,.85)}
+dialog img{max-width:96vw;max-height:88vh;width:auto;border-radius:8px;background:#fff}
+dialog button{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:16px;background:#fff;color:#1B1A2E;border:0;border-radius:999px;padding:.5rem 1rem;font:600 .95rem var(--body);cursor:pointer}
+
+@media (max-width:1000px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:0}
+  .rail{display:none}
+  .personas{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .decision{grid-template-columns:minmax(0,1fr);gap:1rem}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cycle{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .pair,.gallery,.pains{grid-template-columns:minmax(0,1fr)}
+  .personas,.own,.trade,.cycle{grid-template-columns:minmax(0,1fr)}
+  .top nav{gap:.9rem;font-size:.9rem}
+  .hero{padding-top:1.5rem}
+  .next{padding:1.25rem}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="name" href="/">Deshna Sherke</a>
+  <nav aria-label="Site">
+    <a href="/#work">Work</a>
+    <a href="/#about">About</a>
+    <a href="/#connect">Connect</a>
+  </nav>
+</header>
+
+<section class="hero" id="top">
+  <span class="kicker">Case study: IAM Banking Portal</span>
+  <h1>One portal for every access request at a US bank</h1>
+  <p class="lede">Employees at a leading US bank requested, approved and chased system access through manual steps and a toll-free helpline. At EY, working alongside a senior UX designer, I designed the information architecture and interface for a unified identity and access management portal that lets five different roles raise, track and approve access in one place. The client needed it on a tight deadline, so I designed in short cycles and changed direction as fast as their feedback came in.</p>
+  <dl class="meta">
+    <div><dt>Client</dt><dd>EY US: enterprise identity and access management platform for a US banking organization</dd></div>
+    <div><dt>My role</dt><dd>UX Designer, working alongside a senior UX designer in a distributed team of 10+</dd></div>
+    <div><dt>Duration</dt><dd>September 2022 to February 2023 (about 5 months)</dd></div>
+    <div><dt>Scope</dt><dd>Research to high-fidelity prototype</dd></div>
+    <div><dt>Constraint</dt><dd>Tight deadline, rapid client review cycles</dd></div>
+    <div><dt>Tools</dt><dd>Figma</dd></div>
+  </dl>
+  <div class="own">
+    <div><h2>What I owned</h2><p>Information architecture and its variations for each role, low-fidelity wireframes, high-fidelity designs, Figma prototypes, and the visual system documentation.</p></div>
+    <div><h2>What I shaped with the team</h2><p>Research with stakeholders and end-to-end user flows, created with the senior UX designer and a distributed team of 10+ people across design, business analysis and development.</p></div>
+  </div>
+  <div class="hero-shot">
+    <img src="/assets/bank-access-portal/a8eb2b668dc5.jpg" alt="Portal home for a hiring manager: shortcuts to request access, role management and recertification, status counters, and request cards.">
+  </div>
+</section>
+
+<div class="wrap">
+  <aside class="rail" aria-label="Case study progress">
+    <p>Request progress</p>
+    <ol>
+      <li data-for="understand"><a href="#understand"><span class="dot">1</span><span class="lbl">Understand the users<span class="st">Open</span></span></a></li>
+      <li data-for="structure"><a href="#structure"><span class="dot">2</span><span class="lbl">Structure the portal<span class="st">Open</span></span></a></li>
+      <li data-for="design"><a href="#design"><span class="dot">3</span><span class="lbl">Design decisions<span class="st">Open</span></span></a></li>
+      <li data-for="outcome"><a href="#outcome"><span class="dot">4</span><span class="lbl">Outcome<span class="st">Open</span></span></a></li>
+    </ol>
+  </aside>
+
+  <main class="main">
+
+    <!-- 1 -->
+    <section class="stage" id="understand">
+      <div class="stage-head">
+        <span class="num">Stage 1</span>
+        <h2>Five roles shared one access process, and all of them lost track of requests</h2>
+        <p class="take">The bank wanted a single portal for everything related to access. Research showed that each role needed something different from it, but they all struggled with the same thing: knowing where a request stood.</p>
+      </div>
+
+      <div class="block">
+        <h3>Research</h3>
+        <p>We ran questionnaires and stakeholder interviews. I listed every need that came up as a sticky note, from "see the status of my request" to "import and export CSV", then grouped them by the job users were trying to do: managing their own requests, viewing access, creating requests, managing roles, and reviews.</p>
+        <div class="pair">
+          <figure>
+            <button class="shot" type="button" data-full="/assets/bank-access-portal/32f756ca7549.jpg"><img src="/assets/bank-access-portal/32f756ca7549.jpg" alt="Sticky notes listing every capability stakeholders asked for." loading="lazy"></button>
+            <figcaption>Every capability stakeholders asked for, captured before grouping.</figcaption>
+          </figure>
+          <figure>
+            <button class="shot" type="button" data-full="/assets/bank-access-portal/f53e09d7a28d.jpg"><img src="/assets/bank-access-portal/f53e09d7a28d.jpg" alt="The same notes grouped into clusters such as My Request, My Access and Create Request." loading="lazy"></button>
+            <figcaption>The same needs grouped by job. These groups became the portal's main sections.</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3>Who we designed for</h3>
+        <p>Five roles use the portal. Their permissions differ, and so do their daily tasks.</p>
+        <ul class="personas">
+          <li><b>Hiring manager</b>Raises requests for themselves and direct reports, often in bulk, and tracks them all.</li>
+          <li><b>Teammate</b>Requests access to applications for themselves and checks the status.</li>
+          <li><b>TCC coordinator</b>Raises requests for others, searches requests and views all users.</li>
+          <li><b>IAM analyst</b>Tracks requests across reportees and sees issues teammates raise.</li>
+          <li><b>Super admin</b>Can submit, update or revoke any request for any user.</li>
+        </ul>
+        <div class="pair">
+          <figure>
+            <button class="shot dark" type="button" data-full="/assets/bank-access-portal/2e835a61205a.jpg"><img src="/assets/bank-access-portal/2e835a61205a.jpg" alt="Persona cluster showing goals for the five roles." loading="lazy"></button>
+            <figcaption>The persona cluster, with the goals of each role.</figcaption>
+          </figure>
+          <figure>
+            <button class="shot dark" type="button" data-full="/assets/bank-access-portal/775a51267051.jpg"><img src="/assets/bank-access-portal/775a51267051.jpg" alt="Detailed persona for Priya, a hiring manager, with goals, pain points and motivations." loading="lazy"></button>
+            <figcaption>Priya, the hiring manager, became the primary persona for the home screen.</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3>Pain points</h3>
+        <p>Eight problems came up again and again. Each one became a requirement for the design.</p>
+        <ul class="pains">
+          <li><span class="chip open">Open</span><span>Hard to view and create requests, for yourself or for others</span></li>
+          <li><span class="chip open">Open</span><span>No way to search, sort and filter requests by type or date</span></li>
+          <li><span class="chip open">Open</span><span>Hard to see a user's profile and application access</span></li>
+          <li><span class="chip open">Open</span><span>Getting help meant calling a toll-free service agent</span></li>
+          <li><span class="chip open">Open</span><span>Assigning or reassigning a task to someone else was difficult</span></li>
+          <li><span class="chip open">Open</span><span>Users didn't understand the delegation flow</span></li>
+          <li><span class="chip open">Open</span><span>No way to see which stage a stuck request was in</span></li>
+          <li><span class="chip open">Open</span><span>Status updates and comments were scattered</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="stage" id="structure">
+      <div class="stage-head">
+        <span class="num">Stage 2</span>
+        <h2>Organizing the portal around tasks, with one structure for all five roles</h2>
+        <p class="take">Instead of building five separate portals, I designed one structure where each role sees the same sections, with actions and data scoped to their permissions.</p>
+      </div>
+
+      <div class="block">
+        <h3>User flows</h3>
+        <p>I worked with the team on end-to-end flows for the landing page, creating a request, role management and access recertification. Each flow branches by role, so we could see early where a teammate's path differs from a manager's.</p>
+        <figure>
+          <button class="shot dark" type="button" data-full="/assets/bank-access-portal/07a81d20170c.jpg"><img src="/assets/bank-access-portal/07a81d20170c.jpg" alt="User flow diagram with decision points for the landing page and create request flow." loading="lazy"></button>
+          <figcaption>The create request flow branches for each type of access a user can request.</figcaption>
+        </figure>
+      </div>
+
+      <div class="block">
+        <h3>Information architecture</h3>
+        <p>Using card sorting, I built the information architecture around seven top-level sections: Home, My Access, Create Request, Notifications, Reports, Live Assistant and Application Onboarding. I then created variations for each user type, so the same menu serves every role.</p>
+        <figure>
+          <button class="shot dark" type="button" data-full="/assets/bank-access-portal/5ffee0ad0ea3.jpg"><img src="/assets/bank-access-portal/5ffee0ad0ea3.jpg" alt="Information architecture showing top navigation and the pages under each section." loading="lazy"></button>
+          <figcaption>The portal's information architecture. Create Request connects to Live Assistant, so help is available mid-task.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="stage" id="design">
+      <div class="stage-head">
+        <span class="num">Stage 3</span>
+        <h2>Every screen answers a pain point from research</h2>
+        <p class="take">With a tight deadline and a client reviewing work as it happened, there was no room for long design phases. I worked in fast loops and made deliberate trade-offs about what to build first.</p>
+      </div>
+
+      <div class="block">
+        <h3>Designing at the client's pace</h3>
+        <p>The client asked for changes as they reviewed, so iterations happened within days rather than weeks. I kept each loop short and focused on one flow at a time.</p>
+        <ol class="cycle">
+          <li><b>Sketch the flow</b>Low-fidelity wireframes for one flow, built on the agreed user flow.</li>
+          <li><b>Client review</b>Walk the client through it and capture every change they asked for.</li>
+          <li><b>Revise quickly</b>Update the wireframes and get sign-off before moving to detail.</li>
+          <li><b>Build in high fidelity</b>Design final screens in the client's library and link them into a Figma prototype.</li>
+        </ol>
+      </div>
+
+      <div class="block">
+        <h3>Trade-offs I made to hit the deadline</h3>
+        <div class="trade">
+          <article>
+            <h4>Core flows first, recertification later</h4>
+            <dl>
+              <dt>Options</dt><dd>Design every module at once, or ship requesting, tracking and approving access first.</dd>
+              <dt>Choice</dt><dd>Core flows first. Access recertification got a clear "coming soon" page with a notify option, so the navigation was complete without delaying the launch.</dd>
+            </dl>
+          </article>
+          <article>
+            <h4>The client's design library over a custom UI kit</h4>
+            <dl>
+              <dt>Options</dt><dd>Create new components for the portal, or build on the library the client already had.</dd>
+              <dt>Choice</dt><dd>Build on the client's library, adding only what the portal needed, like status chips and the approval stepper. That kept reviews about the flows, not the styling.</dd>
+            </dl>
+          </article>
+        </div>
+        <figure>
+          <button class="shot" type="button" data-full="/assets/bank-access-portal/f34813c7b830.jpg"><img src="/assets/bank-access-portal/f34813c7b830.jpg" alt="Access recertification page marked coming soon, with an option to get notified at launch." loading="lazy"></button>
+          <figcaption>Recertification was deferred, but it still has a place in the navigation and tells users what to expect.</figcaption>
+        </figure>
+      </div>
+
+      <div class="block" style="margin-bottom:1rem">
+        <h3>Decisions that shaped the product</h3>
+        <p>Each of these answers a pain point from research.</p>
+      </div>
+
+      <article class="decision">
+        <div>
+          <p class="q"><span class="chip ok">Resolved</span> Where is my request?</p>
+          <h3>Status first, on the home screen</h3>
+          <p>The home screen opens with four counters: open, pending, pending approval and resolved. Below them, requests can be searched, filtered by type and date, and switched between cards and a list. Opening a request shows a stepper with each approval stage and who it's assigned to, so a stuck request is easy to spot.</p>
+        </div>
+        <figure>
+          <button class="shot" type="button" data-full="/assets/bank-access-portal/19450f749414.jpg"><img src="/assets/bank-access-portal/19450f749414.jpg" alt="Collage of dashboard states, including request details with an approval stepper." loading="lazy"></button>
+          <figcaption>Dashboard states, from filtered lists to the approval stepper and the confirmation after approving.</figcaption>
+        </figure>
+      </article>
+
+      <article class="decision">
+        <div>
+          <p class="q"><span class="chip ok">Resolved</span> Requesting for someone else</p>
+          <h3>One create flow that adapts to the role</h3>
+          <p>Hiring managers, TCC coordinators and super admins can raise requests for the people under them. Teammates can only raise requests for themselves. Rather than build separate flows, I designed one flow that adds a "select user" step only for roles that need it. Users pick profiles, roles and entitlements from a visual map and review everything before submitting.</p>
+        </div>
+        <figure>
+          <button class="shot" type="button" data-full="/assets/bank-access-portal/6cf74da570a6.jpg"><img src="/assets/bank-access-portal/6cf74da570a6.jpg" alt="Sequence of create request screens: selecting a user, adding profiles, confirmation and review." loading="lazy"></button>
+          <figcaption>The create request flow, from selecting a user to reviewing access before submitting.</figcaption>
+        </figure>
+      </article>
+
+      <article class="decision">
+        <div>
+          <p class="q"><span class="chip ok">Resolved</span> What access does this person have?</p>
+          <h3>Access shown as a map, not a spreadsheet</h3>
+          <p>A user's access is made of profiles, roles and entitlements that depend on each other. I showed it as a connected map, so users can see how access is structured. Managers get a team view based on the org hierarchy and a list of all users with start and expiry dates.</p>
+        </div>
+        <figure>
+          <button class="shot" type="button" data-full="/assets/bank-access-portal/f6e0eaa43ff6.jpg"><img src="/assets/bank-access-portal/f6e0eaa43ff6.jpg" alt="My Access tab showing a user's access as a map of connected profiles, roles and entitlements." loading="lazy"></button>
+          <figcaption>My Access: profiles, roles and entitlements as a connected map.</figcaption>
+        </figure>
+      </article>
+
+      <article class="decision">
+        <div>
+          <p class="q"><span class="chip ok">Resolved</span> Getting help</p>
+          <h3>A live assistant instead of a helpline</h3>
+          <p>Previously, help meant calling a toll-free number. The live assistant opens from any screen. The user describes the issue, an agent is assigned, and the request appears on the agent's dashboard with its priority and status.</p>
+        </div>
+        <figure>
+          <button class="shot" type="button" data-full="/assets/bank-access-portal/bd0e1dd276b1.jpg"><img src="/assets/bank-access-portal/bd0e1dd276b1.jpg" alt="Live assistant panel on the dashboard, with the agent's view of assigned requests." loading="lazy"></button>
+          <figcaption>The user's assistant panel and the agent's dashboard it feeds into.</figcaption>
+        </figure>
+      </article>
+
+      <article class="decision">
+        <div>
+          <p class="q"><span class="chip ok">Resolved</span> Raising many requests at once</p>
+          <h3>A cart for bulk requests</h3>
+          <p>Hiring managers often set up access for several people at once. A cart lets them collect requests and check out together, instead of repeating the full flow for each person.</p>
+        </div>
+        <figure>
+          <button class="shot" type="button" data-full="/assets/bank-access-portal/e04aa41f6e35.jpg"><img src="/assets/bank-access-portal/e04aa41f6e35.jpg" alt="Dashboard with the request cart open." loading="lazy"></button>
+          <figcaption>The request cart, available from the header on every screen.</figcaption>
+        </figure>
+      </article>
+
+      <div class="block" style="margin-top:2rem">
+        <h3>Visual system</h3>
+        <p>I documented the system the screens are built on: Roboto and Inter type scales, an 8pt spacing scale with a 4pt baseline grid, 12-column grids for 1920px and 1440px screens, and components for alerts, buttons, cards, tabs, calendars and status chips.</p>
+        <div class="pair">
+          <figure>
+            <button class="shot" type="button" data-full="/assets/bank-access-portal/d820fce7026e.jpg"><img src="/assets/bank-access-portal/d820fce7026e.jpg" alt="Typography specimen for Roboto and Inter." loading="lazy"></button>
+            <figcaption>Type scale.</figcaption>
+          </figure>
+          <figure>
+            <button class="shot" type="button" data-full="/assets/bank-access-portal/2a2b7c4fc73c.jpg"><img src="/assets/bank-access-portal/2a2b7c4fc73c.jpg" alt="12-column grid specifications for 1920 and 1440 pixel screens." loading="lazy"></button>
+            <figcaption>Grids for desktop HD and desktop.</figcaption>
+          </figure>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 4 -->
+    <section class="stage" id="outcome">
+      <div class="stage-head">
+        <span class="num">Stage 4</span>
+        <h2>A complete portal for five roles, delivered on the client's deadline</h2>
+        <p class="take">Despite the short timeline, the final design covers every role and every pain point from research: one place to request access, see what you have, track approvals and get help.</p>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><strong>5</strong><span>user roles served by one portal</span></div>
+        <div class="stat"><strong>8</strong><span>research pain points addressed in the design</span></div>
+        <div class="stat"><strong>7</strong><span>top-level sections in the information architecture</span></div>
+        <div class="stat"><strong>5</strong><span>months from research to high-fidelity prototype</span></div>
+      </div>
+
+      <div class="gallery">
+        <figure>
+          <button class="shot" type="button" data-full="/assets/bank-access-portal/77997dea3c58.jpg"><img src="/assets/bank-access-portal/77997dea3c58.jpg" alt="Login and set new password screens." loading="lazy"></button>
+          <figcaption>Login and password reset.</figcaption>
+        </figure>
+        <figure>
+          <button class="shot" type="button" data-full="/assets/bank-access-portal/3a6e10d3a9bf.jpg"><img src="/assets/bank-access-portal/3a6e10d3a9bf.jpg" alt="All users list with status, start and expiry dates and actions." loading="lazy"></button>
+          <figcaption>All users, with access expiry dates for managers and coordinators.</figcaption>
+        </figure>
+        <figure>
+          <button class="shot" type="button" data-full="/assets/bank-access-portal/343ba421d1f1.jpg"><img src="/assets/bank-access-portal/343ba421d1f1.jpg" alt="Role management catalog with risk levels on each role." loading="lazy"></button>
+          <figcaption>Role management, with risk levels visible on every role.</figcaption>
+        </figure>
+        <figure>
+          <button class="shot" type="button" data-full="/assets/bank-access-portal/fe1ab87d4278.jpg"><img src="/assets/bank-access-portal/fe1ab87d4278.jpg" alt="Team view showing the org hierarchy and team members." loading="lazy"></button>
+          <figcaption>Team view based on the reporting hierarchy.</figcaption>
+        </figure>
+      </div>
+
+      <div class="next" style="margin-top:3rem">
+        <h3>What I could have done</h3>
+        <ul>
+          <li>Tested the key flows with users from each role before handoff. The timeline only left room for client reviews.</li>
+          <li>Designed access recertification alongside the core flows, instead of deferring it to meet the deadline.</li>
+          <li>Agreed on success measures with the client up front, such as the time to raise and track a request, so the new portal could be compared with the old process.</li>
+          <li>Spent more time on the delegation flow with hiring managers, since it was the least understood part of the old process.</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="next-cs">
+  <a href="/work/insurance-broker-site/">
+    <span><small>Another case study</small><strong>Helping insurance brokers find what matters first, on any screen</strong></span>
+    <span class="go">Read case study</span>
+  </a>
+  <a href="/work/atri-labs/">
+    <span><small>Another case study</small><strong>Designing the website and visual editor for an ML tools startup</strong></span>
+    <span class="go">Read case study</span>
+  </a>
+</div>
+
+<footer id="contact">
+  <h2>Looking for a UX designer for complex products?</h2>
+  <div class="links">
+    <a href="mailto:sherke.deshna@gmail.com">sherke.deshna@gmail.com</a>
+    <a href="https://www.linkedin.com/in/deshna-sherke" target="_blank" rel="noopener">LinkedIn</a>
+  </div>
+</footer>
+
+<dialog id="lb" aria-label="Enlarged image">
+  <button type="button" id="lbclose">Close</button>
+  <img id="lbimg" src="" alt="">
+</dialog>
+
+<script>
+(function(){
+  var lb=document.getElementById('lb'),li=document.getElementById('lbimg');
+  document.querySelectorAll('.shot').forEach(function(b){
+    b.addEventListener('click',function(){
+      var im=b.querySelector('img');li.src=b.getAttribute('data-full');li.alt=im?im.alt:'';
+      if(lb.showModal){lb.showModal();}
+    });
+  });
+  document.getElementById('lbclose').addEventListener('click',function(){lb.close();});
+  lb.addEventListener('click',function(e){if(e.target===lb)lb.close();});
+
+  var items=[].slice.call(document.querySelectorAll('.rail li'));
+  var ids=items.map(function(li){return li.getAttribute('data-for');});
+  function update(){
+    var y=window.innerHeight*0.35,cur=-1;
+    ids.forEach(function(id,i){var el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<y)cur=i;});
+    items.forEach(function(li,i){
+      li.classList.remove('done','now');var st=li.querySelector('.st');
+      if(i<cur){li.classList.add('done');st.textContent='Approved';li.querySelector('.dot').textContent='\u2713';}
+      else if(i===cur){li.classList.add('now');st.textContent='In review';li.querySelector('.dot').textContent=i+1;}
+      else{st.textContent='Open';li.querySelector('.dot').textContent=i+1;}
+    });
+  }
+  window.addEventListener('scroll',update,{passive:true});update();
+})();
+</script>
+</body>
+</html>

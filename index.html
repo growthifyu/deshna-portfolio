@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deshna Sherke | UX Designer</title>
+<meta name="description" content="Deshna Sherke is a UX designer who makes complex enterprise products easier to use. Case studies in banking, insurance and developer tools.">
+<meta property="og:title" content="Deshna Sherke | UX Designer">
+<meta property="og:description" content="UX designer for complex enterprise products. Case studies in banking, insurance and developer tools.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F4F4F1; --surface:#FFFFFF; --ink:#17171C; --muted:#5D5D66; --line:#E0DFDA;
+  --indigo:#4338CA; --teal:#0E6B66; --amber:#A15C07;
+  --frame-bank:#4338CA; --frame-broker:#0E6B66; --frame-atri:#111827;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme:dark;
+    --paper:#141418; --surface:#1C1C22; --ink:#ECECF0; --muted:#A2A2AE; --line:#2E2E36;
+    --indigo:#A49EFF; --teal:#5CC7BD; --amber:#F6C453;
+    --frame-bank:#2F2A8F; --frame-broker:#0B4F4B; --frame-atri:#0B111D;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:5rem}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+a:focus-visible{outline:3px solid var(--indigo);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1;letter-spacing:-0.015em;text-wrap:balance}
+p{margin:0 0 1em}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:1.5rem}
+
+/* header */
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid transparent;padding-top:env(safe-area-inset-top,0px)}
+.top.scrolled{border-bottom-color:var(--line)}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:1rem;height:4.25rem}
+.name{font-family:var(--display);font-weight:700;font-size:1.1rem;text-decoration:none}
+.top nav{display:flex;gap:1.4rem;font-size:.97rem}
+.top nav a{color:var(--muted);text-decoration:none}
+.top nav a:hover{color:var(--ink)}
+
+/* intro */
+.intro{padding-block:4.5rem 4rem}
+.intro h1{font-size:clamp(2.2rem,5vw,3.9rem);font-weight:800;max-width:20ch;letter-spacing:-0.03em}
+.intro p{font-size:clamp(1.1rem,1.7vw,1.3rem);color:var(--muted);max-width:58ch;margin:1.5rem 0 0}
+.status{display:inline-flex;align-items:center;gap:.55rem;margin-top:2rem;font-size:.95rem;font-weight:500;padding:.45rem .9rem;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.status::before{content:"";width:.55rem;height:.55rem;border-radius:50%;background:#1D8A55;box-shadow:0 0 0 3px color-mix(in srgb,#1D8A55 25%,transparent)}
+
+/* sections */
+section.block{padding-block:4rem;border-top:1px solid var(--line)}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:2.25rem;flex-wrap:wrap}
+.sec-head h2{font-size:clamp(1.6rem,3vw,2.2rem)}
+.sec-head span{color:var(--muted);font-size:.95rem}
+
+/* work cards */
+.work{display:flex;flex-direction:column;gap:1.5rem}
+.card{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;color:var(--ink);transition:border-color .2s}
+.card:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.card .text{padding:2rem 2.1rem;display:flex;flex-direction:column;gap:.9rem}
+.card .ctx{font-size:.9rem;color:var(--muted)}
+.card h3{font-size:clamp(1.45rem,2.4vw,1.9rem)}
+.card p{margin:0;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:.45rem;list-style:none;margin:0;padding:0}
+.tags li{font-size:.82rem;font-weight:500;padding:.2rem .65rem;border-radius:999px;border:1px solid var(--line);color:var(--ink)}
+.hl{border-left:3px solid var(--accent);padding-left:.85rem;font-weight:500;font-size:.98rem}
+.read{margin-top:auto;font-weight:600;color:var(--accent)}
+.card .pic{background:var(--frame);padding:2rem 0 0 2rem;display:flex;align-items:flex-end;overflow:hidden;min-height:260px}
+.card .pic img{display:block;width:100%;height:100%;max-height:360px;object-fit:cover;object-position:left top;border-radius:10px 0 0 0;box-shadow:0 -4px 30px rgba(0,0,0,.25);transition:transform .35s ease}
+.card:hover .pic img{transform:translateY(-6px)}
+@media (prefers-reduced-motion:reduce){.card .pic img{transition:none}.card:hover .pic img{transform:none}}
+.card.bank{--accent:var(--indigo);--frame:var(--frame-bank)}
+.card.broker{--accent:var(--teal);--frame:var(--frame-broker)}
+.card.atri{--accent:var(--amber);--frame:var(--frame-atri)}
+.card.atri .pic img{object-position:center top}
+
+/* experience */
+.rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.rows li{display:grid;grid-template-columns:9rem minmax(0,1fr) minmax(0,1fr);gap:1rem;padding:1rem 0;border-bottom:1px solid var(--line);align-items:baseline}
+.rows .yr{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.95rem}
+.rows b{font-weight:600}
+.rows .where{color:var(--muted)}
+.sub{font-family:var(--display);font-size:1.2rem;margin:2.75rem 0 1rem}
+
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:3rem}
+.about p{max-width:62ch}
+.skills h3{font-size:1.05rem;margin-bottom:.6rem}
+.skills ul{list-style:none;margin:0 0 1.6rem;padding:0;display:flex;flex-wrap:wrap;gap:.45rem}
+.skills li{font-size:.88rem;padding:.25rem .7rem;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+
+/* connect */
+.connect h2{font-size:clamp(2rem,4.5vw,3.2rem);max-width:18ch;margin-bottom:1.75rem}
+.links{display:flex;flex-wrap:wrap;gap:.75rem}
+.links a,.links span{display:inline-flex;align-items:center;gap:.5rem;padding:.75rem 1.2rem;border-radius:12px;border:1px solid var(--line);background:var(--surface);text-decoration:none;font-weight:500}
+.links a:hover{border-color:var(--ink)}
+.links .primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.links .primary:hover{opacity:.9}
+footer{padding-block:2rem 3rem;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);padding-bottom:calc(3rem + env(safe-area-inset-bottom,0px))}
+
+@media (max-width:860px){
+  .card{grid-template-columns:minmax(0,1fr)}
+  .card .pic{order:-1;min-height:0;padding:1.25rem 0 0 1.25rem}
+  .card .pic img{max-height:240px}
+  .card .text{padding:1.5rem}
+  .about{grid-template-columns:minmax(0,1fr);gap:1.5rem}
+}
+@media (max-width:600px){
+  .top nav{gap:1rem;font-size:.92rem}
+  .intro{padding-block:3rem 3rem}
+  .rows li{grid-template-columns:minmax(0,1fr);gap:.15rem}
+}
+</style>
+</head>
+<body>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="name" href="/">Deshna Sherke</a>
+    <nav aria-label="Site">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#connect">Connect</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap intro">
+    <h1>I design complex enterprise tools so the people using them can find what matters, fast.</h1>
+    <p>UX designer with a background in architecture and a Master of Design in visual communication. At EY Global Delivery Services, I designed enterprise platforms for US clients in banking and insurance.</p>
+    <span class="status">Open to UX designer roles</span>
+  </div>
+
+  <section class="block" id="work">
+    <div class="wrap">
+      <div class="sec-head"><h2>Selected work</h2><span>3 case studies</span></div>
+      <div class="work">
+
+        <a class="card bank" href="/work/bank-access-portal/">
+          <div class="text">
+            <span class="ctx">EY Global Delivery Services · 2022 to 2023</span>
+            <h3>One portal for every access request at a US bank</h3>
+            <p>An identity and access management portal where five user roles raise, track and approve system access in one place.</p>
+            <ul class="tags"><li>UX Designer</li><li>Banking</li><li>Research to prototype</li></ul>
+            <span class="hl">5 roles, 8 pain points addressed, delivered on a tight deadline</span>
+            <span class="read">Read case study</span>
+          </div>
+          <div class="pic"><img src="/assets/home/bank.jpg" alt="Access portal home screen with request status counters and request cards." width="1240" height="732"></div>
+        </a>
+
+        <a class="card broker" href="/work/insurance-broker-site/">
+          <div class="text">
+            <span class="ctx">Industry association client · 2025</span>
+            <h3>Helping insurance brokers find what matters first, on any screen</h3>
+            <p>Redesigning a desktop-only compliance site around priority, not volume, and taking it to tablet and mobile.</p>
+            <ul class="tags"><li>UX Designer</li><li>Insurance</li><li>Responsive design system</li></ul>
+            <span class="hl">Owned tablet and mobile end to end, with a new design system</span>
+            <span class="read">Read case study</span>
+          </div>
+          <div class="pic"><img src="/assets/home/broker.jpg" alt="Recreated homepage for the broker resource site with search, audience sections and bulletins." width="1600" height="1000"></div>
+        </a>
+
+        <a class="card atri" href="/work/atri-labs/">
+          <div class="text">
+            <span class="ctx">Quaffles · Internship · 2021 to 2022</span>
+            <h3>Designing the website and visual editor for an open-source web framework</h3>
+            <p>The website for Atri Labs, and the interface elements for its visual editor, shaped by a teardown of an existing builder.</p>
+            <ul class="tags"><li>UI Design Intern</li><li>Developer tools</li><li>Website and editor UI</li></ul>
+            <span class="hl">About 30 features analyzed before designing the editor</span>
+            <span class="read">Read case study</span>
+          </div>
+          <div class="pic"><img src="/assets/home/atri.jpg" alt="Atri Labs landing page designs for ML teams and for developers." width="1800" height="1229"></div>
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="experience">
+    <div class="wrap">
+      <div class="sec-head"><h2>Experience</h2></div>
+      <ul class="rows">
+        <li><span class="yr">2022 to 2025</span><b>Advance Creative Analyst, UX and UI design</b><span class="where">EY Global Delivery Services</span></li>
+        <li><span class="yr">2021 to 2022</span><b>UI Design Intern</b><span class="where">Quaffles</span></li>
+        <li><span class="yr">2021</span><b>Visual Design Intern</b><span class="where">Hindustan Design Service Ltd.</span></li>
+        <li><span class="yr">2020 to 2022</span><b>Visual design and branding</b><span class="where">Freelance</span></li>
+        <li><span class="yr">2020 to 2022</span><b>Teaching Assistant</b><span class="where">School of Planning and Architecture, Bhopal</span></li>
+        <li><span class="yr">2018 to 2020</span><b>Junior Architect</b><span class="where">Shailendra Sharma &amp; Associates, Bhopal</span></li>
+      </ul>
+      <h3 class="sub">Education</h3>
+      <ul class="rows">
+        <li><span class="yr">2020 to 2022</span><b>Master of Design, Visual Communication</b><span class="where">School of Planning and Architecture, Bhopal</span></li>
+        <li><span class="yr">2013 to 2018</span><b>Bachelor of Architecture</b><span class="where">Maulana Azad National Institute of Technology, Bhopal</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block" id="about">
+    <div class="wrap about">
+      <div>
+        <div class="sec-head"><h2>About</h2></div>
+        <p>I trained as an architect, where I learned to design for how people move through a space, not just how it looks. A Master of Design in visual communication took that thinking to screens.</p>
+        <p>Since then I've worked on dense, high-stakes products: an access management portal for a US bank, a compliance resource site for insurance brokers, and the website and editor for an open-source web framework. In each, the challenge was the same. There was a lot of information, several types of users, and a need to show each person what matters to them first.</p>
+        <p>I work closely with business analysts, developers and clients, and I'm comfortable with fast review cycles and distributed teams. I'm based in Bhopal, India.</p>
+      </div>
+      <div class="skills">
+        <h3>What I do</h3>
+        <ul><li>User research</li><li>Usability testing</li><li>Information architecture</li><li>User flows</li><li>Wireframing</li><li>Prototyping</li><li>Responsive design</li><li>Design systems</li><li>Requirements gathering</li></ul>
+        <h3>Tools</h3>
+        <ul><li>Figma</li><li>Miro</li><li>Webflow</li><li>Photoshop</li><li>Illustrator</li><li>InDesign</li><li>After Effects</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="block connect" id="connect">
+    <div class="wrap">
+      <h2>Let's talk about your next product.</h2>
+      <div class="links">
+        <a class="primary" href="mailto:sherke.deshna@gmail.com">sherke.deshna@gmail.com</a>
+        <a href="https://www.linkedin.com/in/deshna-sherke" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">© 2026 Deshna Sherke. Some client work is shown with names, branding and content changed to protect confidentiality.</div>
+</footer>
+
+<script>
+(function(){
+  var top=document.getElementById('top');
+  function f(){top.classList.toggle('scrolled',window.scrollY>8);}
+  window.addEventListener('scroll',f,{passive:true});f();
+})();
+</script>
+</body>
+</html>

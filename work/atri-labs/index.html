@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Atri Labs | Deshna Sherke</title>
+<meta name="description" content="Case study: designing the website and visual editor for Atri Labs, an open-source web framework, during a UI design internship at Quaffles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F6F5F2; --surface:#FFFFFF; --ink:#1A1A22; --muted:#5E5D66; --line:#E2E0DA; --faint:#EEECE6;
+  --accent:#A15C07; --accent-soft:#FDF1D6; --board:#111827; --board-ink:#E5E7EB;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#15151A; --surface:#1D1D24; --ink:#ECECF1; --muted:#A4A3AE; --line:#30303A; --faint:#24242C;
+    --accent:#F6C453; --accent-soft:#3A2F14; --board:#0B111D; --board-ink:#E5E7EB;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#15151A; --surface:#1D1D24; --ink:#ECECF1; --muted:#A4A3AE; --line:#30303A; --faint:#24242C;
+  --accent:#F6C453; --accent-soft:#3A2F14; --board:#0B111D; --board-ink:#E5E7EB;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 24px);scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.1;margin:0;font-weight:700;letter-spacing:-0.01em;text-wrap:balance}
+p{margin:0 0 1em}
+
+.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;max-width:1240px;margin:0 auto;padding:1.25rem 1.5rem}
+.top .name{font-family:var(--display);font-weight:700;font-size:1.1rem;color:var(--ink);text-decoration:none}
+.top nav{display:flex;gap:1.25rem;font-size:.95rem}
+.top nav a{color:var(--muted);text-decoration:none}
+.top nav a:hover{color:var(--ink)}
+
+.hero{max-width:1240px;margin:0 auto;padding:3rem 1.5rem 2rem}
+.kicker{display:inline-flex;align-items:center;gap:.5rem;font-size:.9rem;font-weight:500;color:var(--accent);background:var(--accent-soft);padding:.3rem .75rem;border-radius:999px;margin-bottom:1.5rem}
+.kicker::before{content:"";width:.5rem;height:.5rem;border-radius:50%;background:currentColor}
+.hero h1{font-size:clamp(2.3rem,5.6vw,4.4rem);font-weight:800;max-width:19ch;letter-spacing:-0.025em}
+.lede{font-size:clamp(1.1rem,1.6vw,1.3rem);color:var(--muted);max-width:62ch;margin:1.5rem 0 2.25rem}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 2.5rem}
+.meta div{background:var(--surface);padding:1rem 1.1rem}
+.meta dt{font-size:.85rem;color:var(--muted);margin-bottom:.2rem}
+.meta dd{margin:0;font-weight:500;line-height:1.4}
+.board{background:var(--board);border-radius:18px;padding:clamp(1rem,3vw,2.25rem);overflow:hidden}
+.board .shot{border:0}
+.hero figcaption{margin-top:.75rem}
+
+.wrap{max-width:1240px;margin:0 auto;padding:0 1.5rem;display:grid;grid-template-columns:200px minmax(0,1fr);gap:3.5rem}
+.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 2rem);align-self:start;padding-top:4.5rem}
+.rail p{font-size:.85rem;color:var(--muted);margin:0 0 .9rem}
+.rail ol{list-style:none;margin:0;padding:0;position:relative}
+.rail ol::before{content:"";position:absolute;left:11px;top:14px;bottom:14px;width:2px;background:var(--line)}
+.rail li{position:relative;margin:0 0 1.1rem}
+.rail a{display:grid;grid-template-columns:24px 1fr;gap:.7rem;align-items:start;text-decoration:none}
+.rail .dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:var(--paper);display:grid;place-items:center;font-size:.75rem;font-weight:600;color:var(--muted);position:relative;z-index:1}
+.rail .lbl{font-weight:500;color:var(--muted);line-height:1.3;padding-top:.1rem}
+.rail li.done .dot{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.rail li.now .dot{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.rail li.now .lbl{color:var(--ink)}
+.main{min-width:0}
+
+.stage{padding:4.5rem 0 1rem;border-top:1px solid var(--line)}
+.stage:first-child{border-top:0}
+.stage-head{margin-bottom:2.5rem}
+.num{font-family:var(--display);font-weight:700;color:var(--accent);font-size:1rem;display:block;margin-bottom:.6rem}
+.stage-head h2{font-size:clamp(1.9rem,3.6vw,2.8rem);max-width:22ch}
+.take{font-size:1.2rem;color:var(--muted);max-width:60ch;margin-top:1rem}
+.block{margin:0 0 3.5rem}
+.block h3{font-size:1.4rem;margin-bottom:.75rem}
+.block > p{max-width:66ch}
+figure{margin:1.5rem 0 0}
+figcaption{font-size:.9rem;color:var(--muted);margin-top:.6rem;max-width:66ch}
+.shot{display:block;width:100%;padding:0;border:1px solid var(--line);background:#111827;border-radius:12px;overflow:hidden;cursor:zoom-in}
+.shot img{display:block;width:100%;height:auto}
+.shot.tall{max-height:760px;position:relative}
+.shot.tall::after{content:"";position:absolute;left:0;right:0;bottom:0;height:80px;background:linear-gradient(rgba(17,24,39,0),#111827)}
+.narrow{max-width:640px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;align-items:start}
+.pair figure{margin-top:1.5rem}
+
+.problem{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:1.5rem}
+.problem div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1.1rem}
+.problem b{display:block;font-family:var(--display);font-size:1.1rem;margin-bottom:.3rem}
+.problem span{color:var(--muted);font-size:.95rem}
+
+.brief{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-top:1.5rem}
+.brief article{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1.25rem 1.4rem}
+.brief .tag{display:inline-block;font-size:.75rem;font-weight:600;padding:.15rem .55rem;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-bottom:.6rem}
+.brief h4{font-size:1.15rem;margin-bottom:.4rem}
+.brief p{margin:0;color:var(--muted);font-size:.97rem}
+
+.specs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:1.5rem}
+.specs div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1.1rem}
+.specs h4{font-size:1.05rem;margin-bottom:.35rem}
+.specs p{margin:0;font-size:.95rem;color:var(--muted)}
+.swatches{display:flex;gap:4px;margin:.1rem 0 .6rem}
+.swatches i{width:22px;height:22px;border-radius:5px;display:block}
+
+.audit{list-style:none;padding:0;margin:1.5rem 0 0;display:grid;grid-template-columns:1fr 1fr;gap:0 1.5rem;max-width:62rem}
+.audit li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.75rem;align-items:baseline;padding:.75rem 0;border-bottom:1px solid var(--line)}
+.audit b{font-weight:600}
+.audit span{display:block;color:var(--muted);font-size:.95rem}
+.audit em{font-style:normal;font-size:.8rem;font-weight:600;color:var(--accent);white-space:nowrap}
+
+.carry{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:1.5rem}
+.carry div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1.1rem}
+.carry small{display:block;color:var(--muted);font-size:.85rem;margin-bottom:.25rem}
+.carry b{display:block;font-family:var(--display);font-size:1.08rem;margin-bottom:.35rem}
+.carry p{margin:0;color:var(--muted);font-size:.95rem}
+
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin:0 0 3rem}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1.25rem}
+.stat strong{display:block;font-family:var(--display);font-size:2.6rem;font-weight:800;color:var(--accent);line-height:1;font-variant-numeric:tabular-nums}
+.stat span{display:block;margin-top:.6rem;font-size:.95rem;color:var(--muted);line-height:1.4}
+
+.reflect{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+.reflect > div{border-radius:14px;padding:1.5rem 1.75rem}
+.reflect .learn{background:var(--surface);border:1px solid var(--line)}
+.reflect .could{background:var(--accent-soft)}
+.reflect h3{font-size:1.3rem;margin-bottom:.6rem}
+.reflect ul{margin:.2rem 0 0;padding-left:1.1rem}
+.reflect li{margin:.4rem 0}
+.reflect p{margin:0 0 .8em}
+
+.more-cs{max-width:1240px;margin:4rem auto 0;padding:0 1.5rem;display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.more-cs a{display:flex;flex-direction:column;gap:.2rem;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.3rem 1.5rem}
+.more-cs a:hover{border-color:var(--accent)}
+.more-cs small{color:var(--muted);font-size:.9rem}
+.more-cs strong{font-family:var(--display);font-size:1.25rem;line-height:1.2}
+
+footer{max-width:1240px;margin:3rem auto 0;padding:3rem 1.5rem 4rem;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:2rem}
+footer h2{font-size:clamp(1.6rem,3vw,2.2rem);max-width:20ch}
+footer .links{display:flex;flex-direction:column;gap:.4rem;font-weight:500}
+footer .links span{user-select:all}
+
+dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:94vh}
+dialog::backdrop{background:rgba(8,10,18,.88)}
+dialog img{max-width:96vw;max-height:88vh;width:auto;border-radius:8px;display:block}
+dialog .x{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:16px;background:#fff;color:#1A1A22;border:0;border-radius:999px;padding:.5rem 1rem;font:600 .95rem var(--body);cursor:pointer}
+
+@media (max-width:1000px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:0}
+  .rail{display:none}
+  .meta,.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .specs,.carry,.problem{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .meta,.stats,.pair,.brief,.audit,.reflect,.more-cs{grid-template-columns:minmax(0,1fr)}
+  .hero{padding-top:1.5rem}
+  .reflect > div{padding:1.25rem}
+}
+</style>
+
+</head>
+<body>
+<header class="top">
+  <a class="name" href="/">Deshna Sherke</a>
+  <nav aria-label="Site">
+    <a href="/#work">Work</a>
+    <a href="/#about">About</a>
+    <a href="/#connect">Connect</a>
+  </nav>
+</header>
+
+<section class="hero" id="top">
+  <span class="kicker">Case study: Quaffles internship</span>
+  <h1>Designing the website and visual editor for an ML tools startup</h1>
+  <p class="lede">During my internship at Quaffles, I worked on Atri Labs, a new free and open-source full-stack web development framework where users build the frontend visually and write the backend in Python. As a UI design intern, I designed every page of the project website, then researched existing visual builders and designed the interface elements for the Atri Labs visual editor.</p>
+  <dl class="meta">
+    <div><dt>Company</dt><dd>Quaffles, a developer tools startup</dd></div>
+    <div><dt>Project</dt><dd>Atri Labs, an open-source web development framework</dd></div>
+    <div><dt>My role</dt><dd>UI Design Intern</dd></div>
+    <div><dt>Duration</dt><dd>20 December 2021 to 31 March 2022 (about 3.5 months)</dd></div>
+  </dl>
+  <figure>
+    <div class="board">
+      <button class="shot" type="button" data-full="/assets/atri-labs/e382c358d993.jpg"><img src="/assets/atri-labs/65371ff9f365.jpg" alt="Landing page designs for Atri Labs: a light version for ML teams and a dark version for developers, with earlier versions behind them."></button>
+    </div>
+    <figcaption>Two landing page directions: a light version aimed at ML teams and a dark version aimed at developers. Select to see the full pages.</figcaption>
+  </figure>
+</section>
+
+<div class="wrap">
+  <aside class="rail" aria-label="Case study sections">
+    <p>Case study</p>
+    <ol>
+      <li data-for="understand"><a href="#understand"><span class="dot">1</span><span class="lbl">The product and the brief</span></a></li>
+      <li data-for="website"><a href="#website"><span class="dot">2</span><span class="lbl">Company website</span></a></li>
+      <li data-for="editor"><a href="#editor"><span class="dot">3</span><span class="lbl">Visual editor</span></a></li>
+      <li data-for="outcome"><a href="#outcome"><span class="dot">4</span><span class="lbl">Outcome and reflection</span></a></li>
+    </ol>
+  </aside>
+
+  <main class="main">
+
+    <section class="stage" id="understand">
+      <div class="stage-head">
+        <span class="num">Stage 1</span>
+        <h2>Building ML apps was slow, rigid and expensive</h2>
+        <p class="take">Quaffles set out to fix that with Atri Labs, a framework built around a visual editor with its own API and integrations. My job was to give the project a website and help shape the editor.</p>
+      </div>
+
+      <div class="block">
+        <h3>The project: Atri Labs</h3>
+        <p>Atri Labs is a new full-stack web development framework that Quaffles was building.</p>
+        <div class="problem">
+          <div><b>General purpose</b><span>Designed to build everything from e-commerce websites to internal machine learning applications.</span></div>
+          <div><b>Visual frontend, Python backend</b><span>Users create multi-page applications by building the frontend visually and writing the backend in Python.</span></div>
+          <div><b>Free and open source</b><span>The framework is free to use, and its code is open source.</span></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3>The problem Atri Labs solves</h3>
+        <p>Developing machine learning applications is complex, and that complexity shows up in three ways.</p>
+        <div class="problem">
+          <div><b>Low iteration rate</b><span>Teams can't try ideas and ship changes quickly.</span></div>
+          <div><b>Little customization</b><span>Existing approaches limit how much teams can tailor their apps.</span></div>
+          <div><b>Higher cost</b><span>The effort needed to build and maintain apps adds up.</span></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3>My brief</h3>
+        <div class="brief">
+          <article>
+            <span class="tag">First</span>
+            <h4>Design every company website page</h4>
+            <p>Plan the site structure, wireframe the pages, set up a style guide and design the final pages.</p>
+          </article>
+          <article>
+            <span class="tag">Next</span>
+            <h4>Design the visual editor</h4>
+            <p>Research existing visual builders, then design the interface elements for the Atri Labs editor.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="stage" id="website">
+      <div class="stage-head">
+        <span class="num">Stage 2</span>
+        <h2>A website for two audiences: ML teams and developers</h2>
+        <p class="take">I started with the site structure, moved to wireframes, set up a style guide, and then designed the landing page and company pages.</p>
+      </div>
+
+      <div class="block">
+        <h3>Site structure</h3>
+        <p>The landing page branches into four areas: Company (about us, careers and use cases), Products (pricing and docs), Blog, and Developer.</p>
+        <figure class="narrow">
+          <button class="shot" type="button" data-full="/assets/atri-labs/c4bcf49f7683.jpg"><img src="/assets/atri-labs/c4bcf49f7683.jpg" alt="User flow map: landing page leads to Company, Products, Blog and Developer, with sub-pages under Company and Products."></button>
+          <figcaption>The user flow map for the website.</figcaption>
+        </figure>
+      </div>
+
+      <div class="block">
+        <h3>Wireframes</h3>
+        <p>I wireframed the key page layouts in low fidelity before moving to visual design, to work out the content structure before visual design.</p>
+        <figure>
+          <button class="shot" type="button" data-full="/assets/atri-labs/6c94f18a7430.jpg"><img src="/assets/atri-labs/6c94f18a7430.jpg" alt="Three low-fidelity wireframes for website pages, including an about page and a blog listing."></button>
+          <figcaption>Low-fidelity wireframes for the landing, about and blog pages.</figcaption>
+        </figure>
+      </div>
+
+      <div class="block">
+        <h3>Style guide</h3>
+        <p>I set up a style guide so every page followed the same rules.</p>
+        <div class="specs">
+          <div>
+            <h4>Color</h4>
+            <div class="swatches" aria-hidden="true"><i style="background:#4f46e5"></i><i style="background:#2563eb"></i><i style="background:#db2777"></i><i style="background:#9333ea"></i><i style="background:#f59e0b"></i><i style="background:#64748b"></i></div>
+            <p>Indigo and blue as primary colors; pink, purple and amber as secondary; slate for neutrals. Each has a full 50 to 900 scale.</p>
+          </div>
+          <div>
+            <h4>Type</h4>
+            <p>Raleway for headings, from 72px down to 24px. Poppins for body text and chips.</p>
+          </div>
+          <div>
+            <h4>Spacing and buttons</h4>
+            <p>A spacing scale from 5px to 150px, and "Join Beta" CTA buttons in two sizes: 140 &times; 44px and 174 &times; 54px.</p>
+          </div>
+        </div>
+        <figure>
+          <button class="shot" type="button" data-full="/assets/atri-labs/4cb88cc2b42b.jpg"><img src="/assets/atri-labs/4cb88cc2b42b.jpg" alt="Style guide with color scales, heading and body type sizes, spacing guides and CTA buttons."></button>
+          <figcaption>The full style guide.</figcaption>
+        </figure>
+      </div>
+
+      <div class="block">
+        <h3>Landing page</h3>
+        <p>The landing page leads with the core promise: develop and iterate web apps for all your machine learning needs, with full stack development possible from Python. It then introduces the visual editor, the Python API and integrations, and ends with a "Get started" call to action.</p>
+        <p>I designed two directions for the two audiences Atri Labs was speaking to. The light version speaks to ML teams, and the dark version speaks to developers.</p>
+        <figure>
+          <button class="shot tall" type="button" data-full="/assets/atri-labs/e382c358d993.jpg"><img src="/assets/atri-labs/e382c358d993.jpg" alt="Full landing page designs for ML teams and for developers, with earlier versions in the background."></button>
+          <figcaption>Landing page directions for ML teams (light) and developers (dark), with earlier versions behind them.</figcaption>
+        </figure>
+      </div>
+
+      <div class="block">
+        <h3>Company pages</h3>
+        <p>The rest of the site followed the same style guide: careers (culture, open roles, benefits and FAQs), the blog, about us (vision, core values and employee spotlights), and pricing (plans, a plan comparison table and FAQs).</p>
+        <figure>
+          <button class="shot tall" type="button" data-full="/assets/atri-labs/02e1c84f5289.jpg"><img src="/assets/atri-labs/02e1c84f5289.jpg" alt="Company page designs: careers, blog, about us and pricing."></button>
+          <figcaption>Careers, blog, about us and pricing pages.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="stage" id="editor">
+      <div class="stage-head">
+        <span class="num">Stage 3</span>
+        <h2>Learning from existing visual builders before designing our own</h2>
+        <p class="take">Before designing the Atri Labs editor, I took apart an existing visual website builder, feature by feature, and noted what worked and what didn't.</p>
+      </div>
+
+      <div class="block">
+        <h3>Teardown of an existing builder</h3>
+        <p>I mapped around 30 features across the builder's interface, from the top bar to the side panels, and added my own notes on each one.</p>
+        <figure>
+          <button class="shot" type="button" data-full="/assets/atri-labs/906aeaa4964a.jpg"><img src="/assets/atri-labs/906aeaa4964a.jpg" alt="Annotated screenshot of an existing visual builder with about 30 numbered callouts covering its toolbar, panels and canvas settings."></button>
+          <figcaption>The annotated teardown, with about 30 numbered callouts.</figcaption>
+        </figure>
+        <ul class="audit">
+          <li><span><b>Canvas settings</b><span>Units couldn't be changed, and some options were unclear or of little use.</span></span><em>Flagged</em></li>
+          <li><span><b>Line and filled guides</b><span>Layout guides that help place elements on the canvas.</span></span><em>Carried over</em></li>
+          <li><span><b>Widget tree</b><span>A layer tree for the page and for the selected element.</span></span><em>Carried over</em></li>
+          <li><span><b>Component search</b><span>Find components without scrolling through panels.</span></span><em>Carried over</em></li>
+          <li><span><b>Breakpoints</b><span>Add breakpoints, including large ones, and resize the screen.</span></span><em>Noted</em></li>
+          <li><span><b>Help</b><span>Text and video guides, a community forum and keyboard shortcuts.</span></span><em>Noted</em></li>
+        </ul>
+      </div>
+
+      <div class="block">
+        <h3>What carried over into the Atri Labs editor</h3>
+        <p>Several findings from the teardown show up directly in the editor I designed.</p>
+        <div class="carry">
+          <div><small>From the teardown</small><b>Component search</b><p>The Insert panel opens with a component search above grouped components.</p></div>
+          <div><small>From the teardown</small><b>Widget tree</b><p>A Navigator panel shows the page's layer tree, with states for selecting and reordering blocks.</p></div>
+          <div><small>From the teardown</small><b>Line and filled guides</b><p>Canvas settings offer no guide, a line guide or a filled guide.</p></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3>The editor interface</h3>
+        <p>The editor has three areas: an Insert panel on the left for adding components, the canvas in the middle with the page name, width, zoom and a Publish button, and a properties panel on the right. The properties panel covers CSS class, state, layout, spacing, size, overflow and border.</p>
+        <figure>
+          <button class="shot" type="button" data-full="/assets/atri-labs/be72ab3f14c1.jpg"><img src="/assets/atri-labs/be72ab3f14c1.jpg" alt="Visual editor interface with an Insert panel, a central canvas and a properties panel."></button>
+          <figcaption>The Atri Labs visual editor layout.</figcaption>
+        </figure>
+      </div>
+
+      <div class="block">
+        <h3>Design elements and icons</h3>
+        <p>I then designed the individual elements the editor needed: canvas settings, typography, size and spacing controls, the Navigator in its different states, and a full icon set.</p>
+        <div class="pair">
+          <figure>
+            <button class="shot" type="button" data-full="/assets/atri-labs/b33a7e2ac3b3.jpg"><img src="/assets/atri-labs/b33a7e2ac3b3.jpg" alt="Editor design elements: canvas settings, typography, size and spacing controls, and Navigator states."></button>
+            <figcaption>Editor design elements and Navigator states.</figcaption>
+          </figure>
+          <figure>
+            <button class="shot" type="button" data-full="/assets/atri-labs/b8da5bcbfd36.jpg"><img src="/assets/atri-labs/b8da5bcbfd36.jpg" alt="Icon sheets for the visual editor."></button>
+            <figcaption>The editor's icon set.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="stage" id="outcome">
+      <div class="stage-head">
+        <span class="num">Stage 4</span>
+        <h2>A complete website and the building blocks of a visual editor</h2>
+        <p class="take">By the end of the internship, I had designed the full company website with its style guide, and the interface elements for the visual editor.</p>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><strong>9</strong><span>pages in the website's structure</span></div>
+        <div class="stat"><strong>2</strong><span>landing page directions for two audiences</span></div>
+        <div class="stat"><strong>~30</strong><span>features analyzed in an existing visual builder</span></div>
+        <div class="stat"><strong>3.5</strong><span>months, December 2021 to March 2022</span></div>
+      </div>
+
+      <div class="reflect">
+        <div class="learn">
+          <h3>What I learned</h3>
+          <p>Taking an existing tool apart before designing was the most useful step. Writing down what worked and what didn't gave me a clear starting point for the Atri Labs editor, instead of designing from a blank page.</p>
+          <p>Setting up a style guide early also made it faster to design the many website pages consistently.</p>
+        </div>
+        <div class="could">
+          <h3>What I could have done</h3>
+          <ul>
+            <li>Talked to ML engineers and developers directly, to check the two landing page directions with the people they were written for.</li>
+            <li>Tested the editor interface with real users, starting with core tasks like inserting a component and adjusting its spacing.</li>
+            <li>Compared more than one existing builder, so the editor drew on a wider set of patterns.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="more-cs">
+  <a href="/work/bank-access-portal/"><small>Another case study</small><strong>One portal for every access request at a US bank</strong></a>
+  <a href="/work/insurance-broker-site/"><small>Another case study</small><strong>Helping insurance brokers find what matters first, on any screen</strong></a>
+</div>
+
+<footer id="contact">
+  <h2>Looking for a UX designer for complex products?</h2>
+  <div class="links">
+    <span>sherke.deshna@gmail.com</span>
+    <a href="https://www.linkedin.com/in/deshna-sherke" target="_blank" rel="noopener">LinkedIn</a>
+  </div>
+</footer>
+
+<dialog id="lb" aria-label="Enlarged image">
+  <button type="button" class="x" id="lbclose">Close</button>
+  <img id="lbimg" src="" alt="">
+</dialog>
+
+<script>
+(function(){
+  var lb=document.getElementById('lb'),li=document.getElementById('lbimg');
+  document.querySelectorAll('.shot').forEach(function(b){
+    b.addEventListener('click',function(){var im=b.querySelector('img');li.src=b.getAttribute('data-full');li.alt=im?im.alt:'';if(lb.showModal)lb.showModal();});
+  });
+  document.getElementById('lbclose').addEventListener('click',function(){lb.close();});
+  lb.addEventListener('click',function(e){if(e.target===lb)lb.close();});
+  var items=[].slice.call(document.querySelectorAll('.rail li'));
+  function update(){
+    var y=window.innerHeight*0.35,cur=-1;
+    items.forEach(function(li,i){var el=document.getElementById(li.getAttribute('data-for'));if(el&&el.getBoundingClientRect().top<y)cur=i;});
+    items.forEach(function(li,i){li.classList.toggle('done',i<cur);li.classList.toggle('now',i===cur);li.querySelector('.dot').textContent=i<cur?'✓':String(i+1);});
+  }
+  window.addEventListener('scroll',update,{passive:true});update();
+})();
+</script>
+
+</body>
+</html>
